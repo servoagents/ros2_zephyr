@@ -99,16 +99,21 @@ for sdk_toolchain in "${sdk_toolchains[@]}"; do
   fi
 done
 
+sdk_auth=()
+if [[ -n "${GITHUB_TOKEN:-}" ]]; then
+  sdk_auth=(--personal-access-token "$GITHUB_TOKEN")
+fi
+
 if [[ "${ROS2_ZEPHYR_SKIP_SDK:-0}" == "1" ]]; then
   :
 elif [[ "${ROS2_ZEPHYR_SDK_HOSTTOOLS_ONLY:-0}" == "1" ]]; then
   if [[ "${sdk_hosttools_complete}" != "1" ]]; then
     west sdk install --version "${sdk_version}" --install-dir "${sdk_dir}" \
-      --no-gnu-toolchains
+      --no-gnu-toolchains "${sdk_auth[@]}"
   fi
 elif [[ "${sdk_complete}" != "1" ]]; then
   west sdk install --version "${sdk_version}" --install-dir "${sdk_dir}" \
-    --gnu-toolchains "${sdk_toolchains[@]}"
+    --gnu-toolchains "${sdk_toolchains[@]}" "${sdk_auth[@]}"
 fi
 
 cd "${repository_root}"

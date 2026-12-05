@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: Apache-2.0
 
+: "${ros_python:?Set by build_static_ros.sh}"
 : "${ROS2_ZEPHYR_CYCLONE_PREFIX:?}"
 : "${ROS2_ZEPHYR_HOST_IDLC:?}"
 : "${ROS2_ZEPHYR_GRAPH_MAX_LOCAL_NODES:?}"
@@ -74,6 +75,7 @@ colcon --log-base "${ROS2_ZEPHYR_WORK_ROOT}/log" build \
   --metas "${ROS2_ZEPHYR_MODULE_DIR}/colcon.meta" \
   --cmake-args \
   --no-warn-unused-cli \
+  -DPython3_EXECUTABLE="${ros_python}" \
   -DBUILD_SHARED_LIBS=OFF \
   -DROS2_ZEPHYR_STATIC_BUILD=ON \
   -DRCLC_ENABLE_ACTIONS="${ROS2_ZEPHYR_RCLC_ENABLE_ACTIONS}" \

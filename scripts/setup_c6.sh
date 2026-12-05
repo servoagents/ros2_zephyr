@@ -31,7 +31,12 @@ export ZEPHYR_EXTRA_MODULES="$workspace/deps/hal_espressif"
 west blobs fetch hal_espressif
 sdk="$(realpath -m "${ZEPHYR_SDK_INSTALL_DIR:-$workspace/.local/sdk}")"
 if [[ ! -f "$sdk/sdk_version" ]]; then
-  (cd "$workspace/deps"; west sdk install --version 1.0.1 --install-dir "$sdk" --gnu-toolchains riscv64-zephyr-elf)
+  sdk_auth=()
+  if [[ -n "${GITHUB_TOKEN:-}" ]]; then
+    sdk_auth=(--personal-access-token "$GITHUB_TOKEN")
+  fi
+  (cd "$workspace/deps"; west sdk install --version 1.0.1 --install-dir "$sdk" \
+    --gnu-toolchains riscv64-zephyr-elf "${sdk_auth[@]}")
 fi
 [[ "$(cat "$sdk/sdk_version")" == 1.0.1 ]]
 [[ "$("$sdk/gnu/riscv64-zephyr-elf/bin/riscv64-zephyr-elf-gcc" -dumpfullversion)" == 14.3.0 ]]

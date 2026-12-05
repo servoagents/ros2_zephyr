@@ -23,6 +23,7 @@ jobs:
       - name: Prepare pinned sources
         env:
           ROS2_ZEPHYR_SDK_HOSTTOOLS_ONLY: "1"
+          GITHUB_TOKEN: ${{ github.token }}
         run: scripts/setup.sh
       - name: Build and run native loopback
         run: scripts/run.sh native
@@ -39,6 +40,8 @@ jobs:
       - name: Install host build prerequisites
         run: sudo apt-get update && sudo apt-get install -y build-essential cmake ninja-build rsync device-tree-compiler xz-utils file wget
       - name: Prepare the locked C6 development environment
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: bash scripts/setup_c6.sh
       - name: Cross-build with dummy credentials and enforce resource admission
         run: |
