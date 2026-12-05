@@ -20,6 +20,9 @@ TARGET_SRC="${ROS2_ZEPHYR_WORK_ROOT}/src"
 TARGET_BUILD="${ROS2_ZEPHYR_WORK_ROOT}/build"
 TARGET_INSTALL="${ROS2_ZEPHYR_WORK_ROOT}/install"
 COMBINED="${ROS2_ZEPHYR_WORK_ROOT}/libros2_zephyr.a"
+# Keep ament and ROSIDL on the active environment even when setup-python has
+# exported Python3_ROOT_DIR for the base interpreter.
+ros_python="$(python3 -c 'import sys; print(sys.executable)')"
 
 # local_setup.sh can exist after an interrupted partial build, so gate on the
 # last host-only CMake package that the target pass needs.
@@ -32,7 +35,7 @@ if [[ ! -f "${host_ready}" ]]; then
     --install-base "${HOST_INSTALL}" \
     --executor sequential \
     --packages-ignore rmw_test_fixture rmw_test_fixture_implementation \
-    --cmake-args -DBUILD_TESTING=OFF
+    --cmake-args -DBUILD_TESTING=OFF -DPython3_EXECUTABLE="${ros_python}"
 fi
 
 mkdir -p "${TARGET_SRC}/local"
