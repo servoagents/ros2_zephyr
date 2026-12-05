@@ -67,3 +67,44 @@ long-duration operation.
 [Recorded measurements](validation/c6-a5-2026-11-23.json) include per-thread
 stack minima and image hashes. Reporting ran every five seconds in this test;
 the largest-free-block probe is lab instrumentation, not part of the profile.
+
+## Repeat peer restarts
+
+Build the supplied host package in a ROS 2 Kilted environment:
+
+```sh
+colcon build --base-paths samples/esp32c6_pubsub/host \
+  --build-base build/c6/peer-build --install-base build/c6/peer-install
+source build/c6/peer-install/setup.bash
+export ROS_DOMAIN_ID=73 RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+# Use the host CycloneDDS configuration from the C6 application guide.
+export CYCLONEDDS_URI="file://$PWD/build/c6/host-cyclone.xml"
+python3 scripts/test_c6_peer_restarts.py --signal KILL --cycles 10 \
+  --output build/c6/peer-kill-01 -- \
+  "$PWD/build/c6/peer-install/c6_example_peer/lib/c6_example_peer/c6_example_peer"
+```
+
+Repeat with `--signal INT` and a new output directory for graceful shutdowns.
+Each run includes one initial connection plus the requested reconnections.
+Each connection uses ten different values, and the peer remains alive until the
+runner signals it. Raw peer output and per-cycle results are saved together.
+The recorded times start when the host process is launched and are sampled at
+100 ms intervals; they include startup and discovery, and are not message RTT.
+
+Capture serial output throughout, without resetting the board between cycles.
+Check for application failures or extra startup markers, all expected thread
+reports and their return codes, stack minima, and heap behavior after cleanup.
+A successful peer run alone does not establish those properties. The eight-second
+default gap does not guarantee discovery-lease expiry after SIGKILL; longer gaps
+can distinguish overlapping stale participants from memory retained after cleanup.
+
+Wi-Fi outage testing is separate: keep the peer running, interrupt only the
+board's network access, restore it, and measure return of fresh traffic. The
+current sample explicitly connects at startup; driver reconnect behavior has
+not been established by the peer-restart test. Do not shrink stacks or heaps
+based only on the short November run.
+
+On 2026-12-05, the runner was checked against a Linux echo endpoint in an
+isolated Kilted container: three connections each with SIGINT and SIGKILL
+returned 60 echoes, and the no-endpoint case timed out as expected. This checks
+the host test procedure; the C6 abrupt-loss and Wi-Fi tests remain pending.

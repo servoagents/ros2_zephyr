@@ -18,13 +18,16 @@ services. Zephyr-native synchronization is opt-in and retains POSIX threads.
 
 ## Planned work
 
-1. Qualify the packaged C6 image and editable application on hardware, retaining
-   image identities, failed trials, stack margins and peer-return results.
-   Keep the cross-build environment reproducible before expanding the profile.
-2. Upstream narrowly scoped Cyclone changes with native tests and measured
-   impact. Keep each contribution independent of the embedded integration.
-3. Extend fixed deployment coverage only with explicit resource budgets,
-   interoperability tests and hardware evidence.
+1. Keep fresh builds working. A5 has passed ten graceful peer restarts on C6;
+   see the [measurements and restart procedure](docs/esp32c6-a5.md).
+2. Test abrupt peer termination and actual Wi-Fi loss separately. Measure
+   recovery, stack margins and heap fragmentation before changing reservations.
+3. Prepare independent upstream correctness fixes, starting with Cyclone's
+   truncated log termination. Treat partial-magazine reuse as a measured
+   memory/locking trade-off, not an unconditional performance improvement.
+4. Once recovery works, compare A5 with micro-ROS on the same board, workload
+   and network. Report command freshness, recovery time and memory alongside
+   latency. Other backends follow when they answer a concrete user question.
 
 Native DDSRT threading remains exploratory. Any replacement for the current
 POSIX workers needs isolated compiler TLS, explicit ownership and join behavior,
